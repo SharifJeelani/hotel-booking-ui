@@ -1,90 +1,103 @@
-<!-- Full Header Section -->
+<!-- site-header.component.html -->
+
+<!-- Header -->
 <div class="site-header header-over">
-    <!-- Top Bar -->
-    <div class="header-top">
-      <div class="wrapper">
-        <div class="header-contact">
-          <ul>
-            <li class="phones">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</li>
-            <li><a href="#"><i class="pi pi-facebook"></i></a></li>
-            <li><a href="#"><i class="pi pi-twitter"></i></a></li>
-            <!-- <li><a href="#"><i class="pi pi-google-plus"></i></a></li> -->
-            <li><a href="#"><i class="pi pi-instagram"></i></a></li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  
-    <!-- Bottom Nav -->
-    <div class="header-bottom">
-      <div class="wrapper">
-        <div class="header-logo">
-          <a href="#"><img src="../../../../assets/images/logo.jpeg" alt="grandium Theme"></a>
-        </div>
-        <div class="header-nav"  >
-          <ul class="nav-left">
-            <li><a href="#">Home</a></li>
-            <li><a href="#">About Us</a></li>
-            <li class="sub">
-              <a href="#">Rooms</a>
-              <ul class="sub">
-                <li><a href="#">Room Listing</a></li>
-                <li><a href="#">Room Details</a></li>
-              </ul>
-            </li>
-            <li><a href="#">Services</a></li>
-          </ul>
-          <ul class="nav-right">
-            <li><a href="#">Gallery</a></li>
-            <li class="sub">
-              <a href="#">Booking</a>
-              <ul class="sub">
-                <li><a href="#">Booking Appointment</a></li>
-                <li><a href="#">Contact Form</a></li>
-                <li><a href="#">Hotel Booking</a></li>
-              </ul>
-            </li>
-            <li class="sub">
-              <a href="#">Blog</a>
-              <ul class="sub">
-                <li><a href="#">Listing</a></li>
-                <li><a href="#">Vimeo</a></li>
-                <li><a href="#">YouTube</a></li>
-                <li><a href="#">Photo</a></li>
-                <li><a href="#">Gallery</a></li>
-              </ul>
-            </li>
-            <li><a href="#">Contact</a></li>
-          </ul>
-        </div>
-        <div class="header-toggle"><i class="fa fa-bars"></i></div>
+  <!-- Top Bar -->
+  <div class="header-top">
+    <div class="wrapper">
+      <div class="header-contact">
+        <ul>
+          <li class="phones">+1 800 123 4567</li>
+          <li><a href="#"><i class="pi pi-facebook"></i></a></li>
+          <li><a href="#"><i class="pi pi-twitter"></i></a></li>
+          <li><a href="#"><i class="pi pi-instagram"></i></a></li>
+        </ul>
       </div>
     </div>
   </div>
-  
-  <!-- Hero Section -->
-  <section class="hero-banner">
-    <div class="hero-overlay">
-      <div class="hero-text">
-        <h5>WELCOME TO THE GRANDIUM</h5>
-        <h1>Experience the Freedom</h1>
-        <h2>– in London –</h2>
-        <p class="book-text">BOOK NOW YOUR HOTEL</p>
-  
-        <div class="booking-form">
-          <input type="text" placeholder="CHECK-IN" [(ngModel)]="checkIn">
-          <input type="text" placeholder="CHECK-OUT" [(ngModel)]="checkOut">
-          <select [(ngModel)]="adults">
-            <option disabled selected>ADULTS</option>
-            <option *ngFor="let n of [1,2,3,4,5]">{{n}}</option>
-          </select>
-          <select [(ngModel)]="children">
-            <option disabled selected>CHILDREN</option>
-            <option *ngFor="let n of [0,1,2,3,4]">{{n}}</option>
-          </select>
-          <button class="search-button">SEARCH</button>
-        </div>
+
+  <!-- Bottom Header -->
+  <div class="header-bottom">
+    <div class="wrapper">
+
+      <!-- Mobile Logo Block -->
+      <div class="mobile-logo-block">
+        <h1 class="brand-title">The Grandium</h1>
+        <p class="brand-subtitle">HOTEL • SPA • RESTAURANT</p>
+        <p class="brand-stars">★★★</p>
+      </div>
+
+      <!-- Center Logo (desktop only) -->
+      <div class="header-logo">
+        <a href="#">
+          <img [src]="" alt="Logo" style="height: 50px; width: auto; filter: drop-shadow(2px 4px 6px black);" />
+        </a>
+      </div>
+
+      <!-- Toggle Button for Mobile -->
+      <div class="header-toggle" (click)="toggleMobileMenu()">
+        <i class="fa fa-bars"></i>
+      </div>
+
+      <!-- Navigation Menu -->
+      <div class="header-nav" [ngClass]="{'active': isMobileMenuOpen}">
+        <ul class="nav-left">
+          <li><a href="#">Home</a></li>
+          <li><a href="#">About Us</a></li>
+          <li class="sub">
+            <a href="#">Rooms</a>
+            <ul class="sub">
+              <li><a href="#">Room Listing</a></li>
+              <li><a href="#">Room Details</a></li>
+            </ul>
+          </li>
+          <li><a href="#">Services</a></li>
+        </ul>
+        <ul class="nav-right">
+          <li><a href="#">Gallery</a></li>
+          <li class="sub">
+            <a href="#">Booking</a>
+            <ul class="sub">
+              <li><a href="#">Booking Appointment</a></li>
+              <li><a href="#">Contact Form</a></li>
+              <li><a href="#">Hotel Booking</a></li>
+            </ul>
+          </li>
+          <li class="sub">
+            <a href="#">Blog</a>
+            <ul class="sub">
+              <li><a href="#">Listing</a></li>
+              <li><a href="#">Vimeo</a></li>
+              <li><a href="#">YouTube</a></li>
+              <li><a href="#">Photo</a></li>
+              <li><a href="#">Gallery</a></li>
+            </ul>
+          </li>
+          <li><a href="#">Contact</a></li>
+        </ul>
       </div>
     </div>
-  </section>
-  
+  </div>
+</div>
+
+<!-- Hero Section (optional, included for full page context) -->
+<section class="hero-banner">
+  <div class="hero-overlay">
+    <div class="hero-text">
+      <h5>WELCOME TO THE GRANDIUM</h5>
+      <h1>Experience the Freedom</h1>
+      <h2>– in London –</h2>
+      <p class="book-text">BOOK NOW YOUR HOTEL</p>
+
+      <div class="booking-form">
+        <p-calendar [(ngModel)]="checkIn" placeholder="Check-In" dateFormat="dd M yy" showIcon></p-calendar>
+        <p-calendar [(ngModel)]="checkOut" placeholder="Check-Out" dateFormat="dd M yy" showIcon></p-calendar>
+
+        <p-dropdown [options]="adultsOptions" [(ngModel)]="adults" placeholder="Adults"></p-dropdown>
+        <p-dropdown [options]="childrenOptions" [(ngModel)]="children" placeholder="Children"></p-dropdown>
+
+        <button pButton type="button" label="Search" class="search-button p-button-rounded p-button-warning p-ripple"></button>
+      </div>
+    </div>
+  </div>
+</section>

@@ -3,7 +3,7 @@
     "version": 1,
     "newProjectRoot": "projects",
     "projects": {
-        "beacon-ui": {
+        "hotel-booking-ui": {
             "projectType": "application",
             "schematics": {
                 "@schematics/angular:component": {
@@ -17,7 +17,7 @@
                 "build": {
                     "builder": "@angular-devkit/build-angular:application",
                     "options": {
-                        "outputPath": "dist/beacon-ui",
+                        "outputPath": "dist/hotel-booking-ui",
                         "index": "src/index.html",
                         "browser": "src/main.ts",
                         "polyfills": [
@@ -25,11 +25,14 @@
                         ],
                         "tsConfig": "tsconfig.app.json",
                         "inlineStyleLanguage": "scss",
-                        "assets": [
-                            {
-                                "glob": "**/*",
-                                "input": "public"
-                            }
+                      "assets": [
+                          {
+                            "glob": "**/*",
+                            "input": "public",
+                            "output": "/"
+                          },
+                          "src/assets",
+                          "src/favicon.ico"
                         ],
                         "styles": [
                             "src/styles.scss"
@@ -64,10 +67,10 @@
                     "builder": "@angular-devkit/build-angular:dev-server",
                     "configurations": {
                         "production": {
-                            "buildTarget": "beacon-ui:build:production"
+                            "buildTarget": "hotel-booking-ui:build:production"
                         },
                         "development": {
-                            "buildTarget": "beacon-ui:build:development"
+                            "buildTarget": "hotel-booking-ui:build:development"
                         }
                     },
                     "defaultConfiguration": "development"

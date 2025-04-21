@@ -16,7 +16,7 @@ import { NgxUiLoaderService } from 'ngx-ui-loader';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ToastModule, ButtonModule, CheckboxModule, InputTextModule, PasswordModule, FormsModule, RouterModule, RippleModule, AppFloatingConfigurator],
+  imports: [CommonModule, ToastModule, ButtonModule, CheckboxModule, InputTextModule, PasswordModule, FormsModule, RouterModule, RippleModule],
   providers: [MessageService], // Provide MessageService
   template: `
         <p-toast></p-toast> <!-- Snackbar Component -->

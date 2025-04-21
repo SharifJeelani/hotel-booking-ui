@@ -1,5 +1,5 @@
 {
-    "name": "beacon-ui",
+    "name": "hotel-booking-ui",
     "version": "19.0.0",
     "scripts": {
         "ng": "ng",

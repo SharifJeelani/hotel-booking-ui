@@ -11,7 +11,8 @@ import { FooterWidget } from './components/footerwidget';
 @Component({
     selector: 'app-landing',
     standalone: true,
-    imports: [RouterModule, TopbarWidget, HeroWidget, RippleModule, StyleClassModule, ButtonModule, DividerModule],
+    imports: [RouterModule, HeroWidget, RippleModule, StyleClassModule, ButtonModule, DividerModule],
+    // imports: [RouterModule, TopbarWidget, HeroWidget, RippleModule, StyleClassModule, ButtonModule, DividerModule],
     template: `
         <div class="bg-surface-0 dark:bg-surface-900">
             <div id="home" class="landing-wrapper overflow-hidden">
