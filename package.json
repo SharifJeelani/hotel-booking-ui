@@ -1,6 +1,10 @@
 {
     "name": "hotel-booking-ui",
     "version": "19.0.0",
+    "engines": {
+    "node": ">=18.19.1",
+    "npm": ">=8.0.0"
+  },
     "scripts": {
         "ng": "ng",
         "start": "ng serve",
