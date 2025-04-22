@@ -1,52 +1,242 @@
-<topbar-widget />
+<topbar-widget></topbar-widget>
+
+<ng-container *ngIf="!showGuestDetailsForm">
 <div class="col-12 flex justify-center text-center p-5">
-<p-card  [style]="{ width: '50rem'}">
-<div class="booking-summary-wrapper">
-  <h2 class="section-heading">Check price and availability for the Accommodation </h2>
+  <p-card>
+    <div class="booking-summary-wrapper">
+      <h2 class="section-heading">Check price and availability for the Accommodation</h2>
+      
+      <div class="summary-row" *ngIf="!isEditingBookingDetails">
+        <div>Check-in: <strong>{{ checkIn | date: 'MM/dd/yyyy' }}</strong></div>
+        <div>Check-out: <strong>{{ checkOut | date: 'MM/dd/yyyy' }}</strong></div>
+        <div>Adults: <strong>{{ adults }}</strong></div>
+        <div>Children: <strong>{{ children }}</strong></div>
+        <button class="btn change-btn" (click)="changeBooking()">Change</button>
+      </div>
+      
+      <div class="edit-booking-form" *ngIf="isEditingBookingDetails">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Check-in Date</label>
+            <p-calendar [(ngModel)]="tempCheckIn" [minDate]="minDate" [showIcon]="true"></p-calendar>
+          </div>
+          
+          <div class="form-group">
+            <label>Check-out Date</label>
+            <p-calendar [(ngModel)]="tempCheckOut" [minDate]="tempCheckIn" [showIcon]="true"></p-calendar>
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label>Adults</label>
+            <p-inputNumber [(ngModel)]="tempAdults" [min]="1" [max]="10"></p-inputNumber>
+          </div>
+          
+          <div class="form-group">
+            <label>Children</label>
+            <p-inputNumber [(ngModel)]="tempChildren" [min]="0" [max]="10"></p-inputNumber>
+          </div>
+        </div>
+        
+        <div class="form-actions">
+          <p-button 
+            label="Apply Changes" 
+            [disabled]="!isDateRangeValid()" 
+            (onClick)="saveBookingChanges()" 
+            styleClass="p-button-primary">
+          </p-button>
+          <p-button 
+            label="Cancel" 
+            (onClick)="cancelBookingChanges()" 
+            styleClass="p-button-text">
+          </p-button>
+        </div>
+      </div>
+      
+      <hr />
+      
+      <ng-container *ngIf="isLoading">
+        <p>⏳ Checking availability...</p>
+      </ng-container>
 
-  <!-- Info Summary -->
-  <div class="summary-row">
-    <div>Check-in: <strong>{{ checkIn | date: 'MM/dd/yyyy' }}</strong></div>
-    <div>Check-out: <strong>{{ checkOut | date: 'MM/dd/yyyy' }}</strong></div>
-    <div>Adults: <strong>{{ adults }}</strong></div>
-    <div>Children: <strong>{{ children }}</strong></div>
-    <button class="btn change-btn" (click)="changeBooking()">Change</button>
-  </div>
-
-  <hr />
-
-  <!-- Loading state -->
-  <ng-container *ngIf="isLoading">
-    <p>⏳ Checking availability...</p>
-  </ng-container>
-
-  <!-- Not Available -->
-  <ng-container *ngIf="!isLoading && !isAvailable">
-    <p class="not-available-msg">This accommodation is not available for your selected dates.</p>
-  </ng-container>
-
-  <!-- Available View -->
-  <ng-container *ngIf="!isLoading && isAvailable">
-    <div class="availability-status">
-      The Accommodation is available at the chosen dates.
+      <ng-container *ngIf="!isLoading && !isAvailable">
+        <p class="not-available-msg">This accommodation is not available for your selected dates.</p>
+      </ng-container>
+      
+      <!-- Available View - Room Selection -->
+      <ng-container *ngIf="!isLoading && isAvailable && !isEditingBookingDetails">
+        <div class="availability-status">
+          The Accommodation is available at the chosen dates.
+        </div>
+        
+        <!-- Room Selection -->
+        <div class="room-selection-section">
+          <h3>Select Room Type</h3>
+          
+          <div class="room-options">
+            <div *ngFor="let room of rooms" class="room-option" [class.selected]="selectedRoom?.id === room.id" (click)="selectRoom(room)">
+              <div class="room-image">
+                <img [src]="room.image" [alt]="room.name">
+              </div>
+              <div class="room-details">
+                <h4>{{ room.name }}</h4>
+                <p>{{ room.description }}</p>
+                <ul class="amenities-list">
+                  <li *ngFor="let amenity of room.amenities">{{ amenity }}</li>
+                </ul>
+                <div class="room-price">${{ room.pricePerNight }} per night</div>
+              </div>
+              <div class="room-select">
+                <p-radioButton 
+                  [value]="room" 
+                  [(ngModel)]="selectedRoom" 
+                  [inputId]="'room_' + room.id"
+                  (onClick)="selectRoom(room)">
+                </p-radioButton>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Optional Extras - Only show if room is selected -->
+        <div class="extras-section" *ngIf="selectedRoom">
+          <h3>Optional Extras</h3>
+          <div class="extra-item" *ngFor="let extra of extras">
+            <p-checkbox 
+              [ngModel]="extra.selected" 
+              (ngModelChange)="extra.selected = $event; updateTotalPrice()" 
+              [binary]="true" 
+              [inputId]="'extra_' + extra.id">
+            </p-checkbox>
+            <label [for]="'extra_' + extra.id">
+              {{ extra.name }} (+${{ extra.price | number: '1.2-2' }})
+              <small *ngIf="extra.description">{{ extra.description }}</small>
+            </label>
+          </div>
+        </div>
+        
+        <!-- Price Summary - Only show if room is selected -->
+        <div class="price-summary" *ngIf="selectedRoom">
+          <h3>${{ finalPrice | number: '1.2-2' }}</h3>
+          <span>price for {{ nights }} nights</span> –
+          <a href="#" class="breakdown-link" (click)="togglePriceBreakdown($event)">View price breakdown</a>
+        </div>
+        
+        <!-- Price Breakdown Section -->
+        <div class="price-breakdown" *ngIf="showPriceBreakdown && selectedRoom">
+          <h4>Price Details</h4>
+          <div class="breakdown-item">
+            <span>Room Type:</span>
+            <span>{{ selectedRoom.name }}</span>
+          </div>
+          <div class="breakdown-item">
+            <span>Price per night:</span>
+            <span>${{ selectedRoom.pricePerNight | number: '1.2-2' }}</span>
+          </div>
+          <div class="breakdown-item">
+            <span>{{ checkIn | date: 'MMM dd, yyyy' }} to {{ checkOut | date: 'MMM dd, yyyy' }} ({{ nights }} nights):</span>
+            <span>${{ totalPrice | number: '1.2-2' }}</span>
+          </div>
+          
+          <!-- Selected Extras -->
+          <ng-container *ngIf="hasSelectedExtras()">
+            <div class="breakdown-item extras-heading">
+              <span>Selected Extras:</span>
+              <span></span>
+            </div>
+            <div class="breakdown-item extra-detail" *ngFor="let extra of getSelectedExtras()">
+              <span>{{ extra.name }}</span>
+              <span>+${{ extra.price | number: '1.2-2' }}</span>
+            </div>
+          </ng-container>
+          
+          <div class="breakdown-item total">
+            <span>Total:</span>
+            <span>${{ finalPrice | number: '1.2-2' }}</span>
+          </div>
+        </div>
+        
+        <hr />
+        
+        <!-- Footer - Only enable button if room is selected -->
+        <div class="footer">
+          <button class="btn next-btn" [disabled]="!selectedRoom" (click)="next()">
+            Next →
+          </button>
+          
+        </div>
+      </ng-container>
     </div>
-
-    <div class="price-summary">
-      <h3>${{ totalPrice | number: '1.2-2' }}</h3>
-      <span>price for {{ nights }} nights</span> –
-      <a href="#" class="breakdown-link">View price breakdown</a>
+    
+  </p-card>
+</div>
+</ng-container>
+<ng-container *ngIf="showGuestDetailsForm">
+  <form #guestForm="ngForm" (ngSubmit)="submitReservation(guestForm)">
+  <div class="guest-details-form">
+    <h2 class="text-center">Enter your details</h2>
+    <div class="form-row">
+      <div class="form-group" [ngClass]="{'invalid-field': firstName.invalid && firstName.touched}">
+        <label>First Name*</label>
+        <input [(ngModel)]="guest.firstName" name="firstName" #firstName="ngModel" required />
+        <div class="error" *ngIf="firstName.invalid && firstName.touched">First name is required</div>
+      </div>
+      <div class="form-group" [ngClass]="{'invalid-field': lastName.invalid && lastName.touched}">
+        <label>Last Name*</label>
+        <input [(ngModel)]="guest.lastName" name="lastName" #lastName="ngModel" required />
+        <div class="error" *ngIf="lastName.invalid && lastName.touched">Last name is required</div>
+      </div>
     </div>
+    <div class="form-row">
+      <div class="form-group" [ngClass]="{'invalid-field': email.invalid && email.touched}">
+        <label>Email*</label>
+        <input [(ngModel)]="guest.email" name="email" type="email" #email="ngModel" required email />
+        <div class="error" *ngIf="email.invalid && email.touched">
+          Valid email is required
+        </div>
+      </div>
+      <div class="form-group" [ngClass]="{'invalid-field': phone.invalid && phone.touched}">
+        <label>Phone*</label>
+        <input
+          [(ngModel)]="guest.phone"
+          name="phone"
+          #phone="ngModel"
+          required
+          pattern="^[0-9]{10,15}$"
+        />
+        <div class="error" *ngIf="phone.invalid && phone.touched">
+          Phone number is required (10-15 digits)
+        </div>
+      </div>
+    </div>
+    <div class="form-group"><label>Address Line 1</label><input [(ngModel)]="guest.address1" /></div>
+    <div class="form-group"><label>Address Line 2</label><input [(ngModel)]="guest.address2" /></div>
+    <div class="form-row">
+      <div class="form-group"><label>City</label><input [(ngModel)]="guest.city" /></div>
+      <div class="form-group"><label>State / Province</label><input [(ngModel)]="guest.state" /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Zip Code</label><input [(ngModel)]="guest.zip" /></div>
+      <div class="form-group"><label>Country</label><input [(ngModel)]="guest.country" /></div>
+    </div>
+    <div class="form-group"><label>Message</label><textarea [(ngModel)]="guest.message"></textarea></div>
 
     <hr />
 
-    <div class="footer">
-      <button class="btn next-btn" (click)="goToConfirmation()">Next →</button>
+    <div class="form-group">
+      <label>Reservation Summary (Text)</label>
+      <textarea [value]="reservationSummaryText" readonly rows="10" style="width:100%; font-family:monospace;"></textarea>
     </div>
-  </ng-container>
-</div>
-  
-</p-card>
-  
-</div>
+    
 
-<footer-widget />
+    <div class="form-actions">
+      <button class="btn back-btn" (click)="showGuestDetailsForm = false">← Back</button>
+      <button class="btn next-btn" type="submit">Submit</button>
+    </div>
+    
+  </div>
+</form>
+</ng-container>
+<footer-widget></footer-widget>
+<p-toast></p-toast>
