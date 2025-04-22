@@ -87,14 +87,30 @@
       <p class="book-text">BOOK NOW YOUR HOTEL</p>
       
       <div class="booking-form">
-        <p-calendar [(ngModel)]="checkIn" placeholder="Check-In" dateFormat="dd M yy" showIcon></p-calendar>
-        <p-calendar [(ngModel)]="checkOut" placeholder="Check-Out" dateFormat="dd M yy" showIcon></p-calendar>
+        <p-calendar
+        [(ngModel)]="checkIn"
+        placeholder="Check-In"
+        dateFormat="dd M yy"
+        showIcon
+        [minDate]="today"
+        (onSelect)="onCheckInSelected()"
+      ></p-calendar>
+      
+      <p-calendar
+        [(ngModel)]="checkOut"
+        placeholder="Check-Out"
+        dateFormat="dd M yy"
+        showIcon
+        [minDate]="checkIn || today"
+      ></p-calendar>
+      
         
         <p-dropdown [options]="adultsOptions" [(ngModel)]="adults" placeholder="Adults"></p-dropdown>
         <p-dropdown [options]="childrenOptions" [(ngModel)]="children" placeholder="Children"></p-dropdown>
         
-        <button pButton type="button" label="Search" class="search-button p-button-rounded p-button-warning p-ripple"></button>
+        <button pButton type="button" label="Search" class="search-button p-button-rounded p-button-warning p-ripple"  (click)="onSearch()"></button>
       </div>
     </div>
   </div>
 </section>
+<p-toast></p-toast>

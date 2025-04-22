@@ -24,6 +24,11 @@ export const appRoutes: Routes = [
       },
     ]
   },
+  {
+    path: 'booking-results',
+    loadComponent: () => import('./app/pages/public-pages/booking-results/booking-results.component')
+      .then(m => m.BookingResultsComponent)
+  },
 
   { path: '', redirectTo: '/landing', pathMatch: 'full' },
   { path: '**', redirectTo: '/notfound' }

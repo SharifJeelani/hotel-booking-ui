@@ -1,0 +1,52 @@
+<topbar-widget />
+<div class="col-12 flex justify-center text-center p-5">
+<p-card  [style]="{ width: '50rem'}">
+<div class="booking-summary-wrapper">
+  <h2 class="section-heading">Check price and availability for the Accommodation </h2>
+
+  <!-- Info Summary -->
+  <div class="summary-row">
+    <div>Check-in: <strong>{{ checkIn | date: 'MM/dd/yyyy' }}</strong></div>
+    <div>Check-out: <strong>{{ checkOut | date: 'MM/dd/yyyy' }}</strong></div>
+    <div>Adults: <strong>{{ adults }}</strong></div>
+    <div>Children: <strong>{{ children }}</strong></div>
+    <button class="btn change-btn" (click)="changeBooking()">Change</button>
+  </div>
+
+  <hr />
+
+  <!-- Loading state -->
+  <ng-container *ngIf="isLoading">
+    <p>⏳ Checking availability...</p>
+  </ng-container>
+
+  <!-- Not Available -->
+  <ng-container *ngIf="!isLoading && !isAvailable">
+    <p class="not-available-msg">This accommodation is not available for your selected dates.</p>
+  </ng-container>
+
+  <!-- Available View -->
+  <ng-container *ngIf="!isLoading && isAvailable">
+    <div class="availability-status">
+      The Accommodation is available at the chosen dates.
+    </div>
+
+    <div class="price-summary">
+      <h3>${{ totalPrice | number: '1.2-2' }}</h3>
+      <span>price for {{ nights }} nights</span> –
+      <a href="#" class="breakdown-link">View price breakdown</a>
+    </div>
+
+    <hr />
+
+    <div class="footer">
+      <button class="btn next-btn" (click)="goToConfirmation()">Next →</button>
+    </div>
+  </ng-container>
+</div>
+  
+</p-card>
+  
+</div>
+
+<footer-widget />

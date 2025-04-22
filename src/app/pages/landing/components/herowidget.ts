@@ -6,108 +6,116 @@ import { DropdownModule } from 'primeng/dropdown';
 import { ButtonModule } from 'primeng/button';
 import { RippleModule } from 'primeng/ripple';
 import { CommonModule } from '@angular/common';
-import { SelectItem } from 'primeng/select';
+import { ToastModule } from 'primeng/toast';
+import { MessageService } from 'primeng/api';
+import { Router } from '@angular/router';
+
 
 @Component({
   selector: 'hero-widget',
   standalone: true,
-  imports: [CalendarModule,CommonModule, DropdownModule, ButtonModule, RippleModule, FormsModule],
+  imports: [CalendarModule,CommonModule, DropdownModule, ButtonModule, RippleModule, FormsModule,ToastModule],
+  providers: [MessageService],
   templateUrl: './hero-widget.component.html',
   styleUrls: ['./hero-widget.component.css']
 })
 export class HeroWidget {
 
+  today: Date = new Date();
   logoPath = 'assets/images/logo.png';
-
-  // Mobile menu state
   isMobileMenuOpen = false;
-  
-  // Booking form properties
   checkIn: Date | null = null;
   checkOut: Date | null = null;
-  adults: number = 2;
+  adults: number = 1;
   children: number = 0;
+  adultsOptions: { label: string; value: number }[] = [];
+  childrenOptions: { label: string; value: number }[] = [];
   
-  // Dropdown options
-  adultsOptions: SelectItem[] = [];
-  childrenOptions: SelectItem[] = [];
   
-  constructor() { }
+  constructor(
+    private router: Router,
+    private messageService: MessageService
+  ) {}
   
   ngOnInit() {
-    // Initialize dropdown options
     this.initializeDropdownOptions();
-    
-    // Add event listener for window resize
     window.addEventListener('resize', this.handleResize.bind(this));
-    
-    // Initial check for mobile/desktop view
     this.handleResize();
   }
   
-  /**
-   * Initialize dropdown options for booking form
-   */
   initializeDropdownOptions() {
-    // Adults options (1-10)
-    for (let i = 1; i <= 10; i++) {
-      // this.adultsOptions.push({ label: i.toString(), value: i });
-    }
-    
-    // Children options (0-10)
-    for (let i = 0; i <= 10; i++) {
-      // this.childrenOptions.push({ label: i.toString(), value: i });
+    this.adultsOptions = Array.from({ length: 10 }, (_, i) => ({
+      label: `${i + 1}`, value: i + 1
+    }));
+
+    this.childrenOptions = Array.from({ length: 11 }, (_, i) => ({
+      label: `${i}`, value: i
+    }));
+  }
+
+  onCheckInSelected() {
+    if (this.checkOut && this.checkIn && this.checkOut < this.checkIn) {
+      this.checkOut = null;
     }
   }
+
+  onSearch() {
+    if (!this.checkIn || !this.checkOut) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Missing Fields',
+        detail: 'Please select both check-in and check-out dates.',
+      });
+      return;
+    }
   
-  /**
-   * Toggle mobile menu visibility
-   */
+    if (this.checkOut < this.checkIn) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Invalid Dates',
+        detail: 'Check-out date cannot be before check-in date.',
+      });
+      return;
+    }
+    const queryParams = {
+      checkIn: this.checkIn.toISOString(),
+      checkOut: this.checkOut.toISOString(),
+      adults: this.adults,
+      children: this.children
+    };
+    console.log(queryParams,"queryParams")
+    this.router.navigate(['/booking-results'], { queryParams });
+  }
+  
   toggleMobileMenu() {
     this.isMobileMenuOpen = !this.isMobileMenuOpen;
   }
   
-  /**
-   * Toggle submenu visibility on mobile devices
-   * @param event Click event
-   */
   toggleSubmenu(event: Event) {
     if (window.innerWidth <= 768) {
       event.preventDefault();
       const target = event.target as HTMLElement;
       const parent = target.parentElement;
-      
       if (parent) {
-        // Toggle active class
         parent.classList.toggle('active');
-        
-        // Find all other active submenus and close them
         const siblingItems = Array.from(parent.parentElement?.children || [])
           .filter(item => item !== parent && item.classList.contains('active'));
-        
         siblingItems.forEach(item => item.classList.remove('active'));
       }
     }
   }
+
   
-  /**
-   * Handle window resize events
-   */
   handleResize() {
-    // Close mobile menu if window is resized to desktop view
-    if (window.innerWidth > 768 && this.isMobileMenuOpen) {
+    if (window.innerWidth > 1035 && this.isMobileMenuOpen) {
       this.isMobileMenuOpen = false;
-      
-      // Remove active classes from submenus
       const activeSubmenus = document.querySelectorAll('.header-nav > ul > li.active');
       activeSubmenus.forEach(item => item.classList.remove('active'));
     }
   }
   
-  /**
-   * Clean up event listeners when component is destroyed
-   */
   ngOnDestroy() {
     window.removeEventListener('resize', this.handleResize.bind(this));
   }
+
 }
