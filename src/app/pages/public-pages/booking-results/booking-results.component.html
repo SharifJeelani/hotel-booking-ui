@@ -85,7 +85,7 @@
                 <ul class="amenities-list">
                   <li *ngFor="let amenity of room.amenities">{{ amenity }}</li>
                 </ul>
-                <div class="room-price">${{ room.pricePerNight }} per night</div>
+                <div class="room-price">₹{{ room.pricePerNight }} per night</div>
               </div>
               <div class="room-select">
                 <p-radioButton 
@@ -110,7 +110,7 @@
               [inputId]="'extra_' + extra.id">
             </p-checkbox>
             <label [for]="'extra_' + extra.id">
-              {{ extra.name }} (+${{ extra.price | number: '1.2-2' }})
+              {{ extra.name }} (+₹{{ extra.price | number: '1.2-2' }})
               <small *ngIf="extra.description">{{ extra.description }}</small>
             </label>
           </div>
@@ -118,7 +118,7 @@
         
         <!-- Price Summary - Only show if room is selected -->
         <div class="price-summary" *ngIf="selectedRoom">
-          <h3>${{ finalPrice | number: '1.2-2' }}</h3>
+          <h3>₹{{ finalPrice | number: '1.2-2' }}</h3>
           <span>price for {{ nights }} nights</span> –
           <a href="#" class="breakdown-link" (click)="togglePriceBreakdown($event)">View price breakdown</a>
         </div>
@@ -132,11 +132,11 @@
           </div>
           <div class="breakdown-item">
             <span>Price per night:</span>
-            <span>${{ selectedRoom.pricePerNight | number: '1.2-2' }}</span>
+            <span>₹{{ selectedRoom.pricePerNight | number: '1.2-2' }}</span>
           </div>
           <div class="breakdown-item">
             <span>{{ checkIn | date: 'MMM dd, yyyy' }} to {{ checkOut | date: 'MMM dd, yyyy' }} ({{ nights }} nights):</span>
-            <span>${{ totalPrice | number: '1.2-2' }}</span>
+            <span>₹{{ totalPrice | number: '1.2-2' }}</span>
           </div>
           
           <!-- Selected Extras -->
@@ -147,13 +147,13 @@
             </div>
             <div class="breakdown-item extra-detail" *ngFor="let extra of getSelectedExtras()">
               <span>{{ extra.name }}</span>
-              <span>+${{ extra.price | number: '1.2-2' }}</span>
+              <span>+₹{{ extra.price | number: '1.2-2' }}</span>
             </div>
           </ng-container>
           
           <div class="breakdown-item total">
             <span>Total:</span>
-            <span>${{ finalPrice | number: '1.2-2' }}</span>
+            <span>₹{{ finalPrice | number: '1.2-2' }}</span>
           </div>
         </div>
         

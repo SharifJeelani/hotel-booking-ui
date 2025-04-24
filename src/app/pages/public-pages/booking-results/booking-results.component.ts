@@ -7,11 +7,12 @@ import { CardModule } from 'primeng/card';
 import { CheckboxModule } from 'primeng/checkbox';
 import { FormsModule, NgForm } from '@angular/forms';
 import { RadioButtonModule } from 'primeng/radiobutton';
-import { CalendarModule } from 'primeng/calendar'; // Add Calendar module
-import { InputNumberModule } from 'primeng/inputnumber'; // Add InputNumber module
-import { ButtonModule } from 'primeng/button'; // Add Button module
+import { CalendarModule } from 'primeng/calendar';
+import { InputNumberModule } from 'primeng/inputnumber';
+import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
+import { BookingResultsService } from '../../../services/booking-results.service';
 
 @Component({
   standalone: true,
@@ -26,7 +27,7 @@ import { MessageService } from 'primeng/api';
     CalendarModule,
     InputNumberModule,
     ButtonModule,
-     FormsModule,ToastModule,
+    FormsModule, ToastModule,
   ],
   selector: 'app-booking-results',
   templateUrl: './booking-results.component.html',
@@ -39,14 +40,12 @@ export class BookingResultsComponent implements OnInit {
   adults: number = 1;
   children: number = 0;
 
-  // For editing
   isEditingBookingDetails: boolean = false;
   tempCheckIn: Date = new Date();
   tempCheckOut: Date = new Date();
   tempAdults: number = 1;
   tempChildren: number = 0;
 
-  // Min date for calendar (today)
   minDate: Date = new Date();
 
   nights: number = 0;
@@ -59,66 +58,8 @@ export class BookingResultsComponent implements OnInit {
 
   selectedRoom: any = null;
   reservationSummaryText: string = '';
-
-
-  // Available room types
-  rooms: any[] = [
-    {
-      id: 1,
-      name: 'Standard Room',
-      description: 'Comfortable room with basic amenities',
-      pricePerNight: 150,
-      image: '../../../../assets/images/sonamarg.jpg',
-      amenities: ['Queen bed', 'TV', 'WiFi', 'Air conditioning']
-    },
-    {
-      id: 2,
-      name: 'Deluxe Room',
-      description: 'Spacious room with premium amenities',
-      pricePerNight: 250,
-      image: '../../../../assets/images/sonamarg.jpg',
-      amenities: ['King bed', 'TV', 'WiFi', 'Air conditioning', 'Mini bar', 'Coffee maker']
-    },
-    {
-      id: 3,
-      name: 'Suite',
-      description: 'Luxury suite with separate living area',
-      pricePerNight: 350,
-      image: '../../../../assets/images/sonamarg.jpg',
-      amenities: ['King bed', 'Sofa bed', 'TV', 'WiFi', 'Air conditioning', 'Mini bar', 'Coffee maker', 'Bathtub']
-    }
-  ];
-
-  extras: any[] = [
-    {
-      id: 1,
-      name: 'Extra Bedding',
-      price: 25,
-      selected: false,
-      description: 'Additional pillows and premium bedding'
-    },
-    {
-      id: 2,
-      name: 'Breakfast',
-      price: 15,
-      selected: false,
-      description: 'Daily breakfast buffet'
-    },
-    {
-      id: 3,
-      name: 'Airport Transfer',
-      price: 50,
-      selected: false,
-      description: 'Round-trip airport shuttle service'
-    },
-    {
-      id: 4,
-      name: 'Late Check-out',
-      price: 30,
-      selected: false,
-      description: 'Extended check-out until 4:00 PM'
-    }
-  ];
+  rooms: any[] = [];
+  extras: any[] = [];
 
   showGuestDetailsForm: boolean = false;
 
@@ -136,9 +77,12 @@ export class BookingResultsComponent implements OnInit {
     message: ''
   };
 
-
-
-  constructor(private route: ActivatedRoute, private router: Router,private messageService :MessageService) { }
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private messageService: MessageService,
+    private bookingService: BookingResultsService
+  ) {}
 
   ngOnInit(): void {
     this.route.queryParams.subscribe(params => {
@@ -146,44 +90,65 @@ export class BookingResultsComponent implements OnInit {
         this.checkIn = new Date(params['checkIn']);
         this.tempCheckIn = new Date(params['checkIn']);
       }
-
       if (params['checkOut']) {
         this.checkOut = new Date(params['checkOut']);
         this.tempCheckOut = new Date(params['checkOut']);
       }
-
       this.adults = +params['adults'] || 1;
       this.tempAdults = this.adults;
 
       this.children = +params['children'] || 0;
       this.tempChildren = this.children;
 
+      this.calculateNights();
       this.checkAvailability();
     });
   }
 
-  checkAvailability() {
-    const checkInDate = new Date(this.checkIn);
-    const checkOutDate = new Date(this.checkOut);
+  calculateNights() {
+    const checkInTime = this.checkIn.getTime();
+    const checkOutTime = this.checkOut.getTime();
     const msPerDay = 1000 * 60 * 60 * 24;
-    this.nights = Math.floor((checkOutDate.getTime() - checkInDate.getTime()) / msPerDay);
+    this.nights = Math.max(1, Math.floor((checkOutTime - checkInTime) / msPerDay));
+  }
 
+  checkAvailability() {
+    const checkInStr = this.checkIn.toISOString().split('T')[0];
+    const checkOutStr = this.checkOut.toISOString().split('T')[0];
+
+    this.calculateNights();
     this.selectedRoom = null;
     this.finalPrice = 0;
-
+    this.totalPrice = 0;
+    this.isAvailable = false;
+    this.rooms = [];
     this.extras.forEach(extra => extra.selected = false);
 
-    // Simulate backend call (replace with real HTTP)
     this.isLoading = true;
-    setTimeout(() => {
-      // ✅ Available if check-in is 2+ days in future
-      this.isAvailable = checkInDate > new Date(Date.now() + msPerDay);
-      this.isLoading = false;
-    }, 1200);
+
+    this.bookingService.getAvailableRooms(checkInStr, checkOutStr, this.adults, this.children).subscribe({
+      next: (res: any) => {
+        if (res.success) {
+          this.rooms = res.data.rooms || [];
+          this.extras = (res.data.extras || []).map((e: any) => ({ ...e, selected: false }));
+          this.isAvailable = this.rooms.length > 0;
+        } else {
+          this.messageService.add({
+            severity: 'warn',
+            summary: 'No Rooms',
+            detail: res.message || 'No available rooms found',
+          });
+          this.rooms = [];
+          this.extras = [];
+        }
+        this.isLoading = false;
+      },
+    });
   }
 
   selectRoom(room: any) {
     this.selectedRoom = room;
+    this.calculateNights();
     this.totalPrice = this.nights * room.pricePerNight;
     this.updateTotalPrice();
   }
@@ -199,6 +164,11 @@ export class BookingResultsComponent implements OnInit {
     this.children = this.tempChildren;
 
     this.isEditingBookingDetails = false;
+    this.calculateNights();
+    if (this.selectedRoom) {
+      this.totalPrice = this.nights * this.selectedRoom.pricePerNight;
+      this.updateTotalPrice();
+    }
     this.checkAvailability();
   }
 
@@ -207,22 +177,7 @@ export class BookingResultsComponent implements OnInit {
     this.tempCheckOut = new Date(this.checkOut);
     this.tempAdults = this.adults;
     this.tempChildren = this.children;
-
     this.isEditingBookingDetails = false;
-  }
-
-  goToConfirmation() {
-    const extras = {
-      queryParams: {
-        checkIn: this.checkIn.toISOString(),
-        checkOut: this.checkOut.toISOString(),
-        adults: this.adults,
-        children: this.children,
-        roomId: this.selectedRoom?.id,
-        extras: this.getSelectedExtras().map(e => e.id).join(',')
-      }
-    };
-    this.router.navigate(['/booking-confirmation'], extras);
   }
 
   togglePriceBreakdown(event: Event) {
@@ -235,14 +190,12 @@ export class BookingResultsComponent implements OnInit {
       this.finalPrice = 0;
       return;
     }
-
     let extrasTotal = 0;
     this.extras.forEach(extra => {
       if (extra.selected) {
         extrasTotal += extra.price;
       }
     });
-
     this.finalPrice = this.totalPrice + extrasTotal;
   }
 
@@ -257,43 +210,44 @@ export class BookingResultsComponent implements OnInit {
   isDateRangeValid(): boolean {
     return this.tempCheckIn < this.tempCheckOut &&
       this.tempAdults > 0 &&
-      this.tempAdults + this.tempChildren <= 10; // Example max occupancy
+      this.tempAdults + this.tempChildren <= 10;
   }
+
   generateReservationSummary(): string {
     const extrasSelected = this.getSelectedExtras()
-      .map(extra => `- ${extra.name} ($${extra.price.toFixed(2)})`)
+      .map(extra => `- ${extra.name} (₹${extra.price.toFixed(2)})`)
       .join('\n');
 
     return `
   Guest Name: ${this.guest.firstName} ${this.guest.lastName}
   Email: ${this.guest.email}
   Phone: ${this.guest.phone || '-'}
-  
+
   Address:
   ${this.guest.address1}
   ${this.guest.address2 || ''}
   ${this.guest.city}, ${this.guest.state}, ${this.guest.zip}
   ${this.guest.country}
-  
+
   Message: ${this.guest.message || '-'}
-  
+
   --- Reservation Details ---
   Check-in: ${this.checkIn.toDateString()}
   Check-out: ${this.checkOut.toDateString()}
   Nights: ${this.nights}
   Adults: ${this.adults}
   Children: ${this.children}
-  
+
   Room: ${this.selectedRoom.name}
-  Price per Night: $${this.selectedRoom.pricePerNight.toFixed(2)}
-  Accommodation Total: $${this.totalPrice.toFixed(2)}
-  
+  Price per Night: ₹${this.selectedRoom.pricePerNight.toFixed(2)}
+  Accommodation Total: ₹${this.totalPrice.toFixed(2)}
+
   Extras:
   ${extrasSelected || 'None'}
-  
-  Total Extras Price: $${(this.finalPrice - this.totalPrice).toFixed(2)}
-  Deposit (20%): $${(this.finalPrice * 0.2).toFixed(2)}
-  Total Price: $${this.finalPrice.toFixed(2)}
+
+  Total Extras Price: ₹${(this.finalPrice - this.totalPrice).toFixed(2)}
+  Deposit (20%): ₹${(this.finalPrice * 0.2).toFixed(2)}
+  Total Price: ₹${this.finalPrice.toFixed(2)}
     `.trim();
   }
 
@@ -309,36 +263,54 @@ export class BookingResultsComponent implements OnInit {
         summary: 'Form Incomplete',
         detail: 'Please fill all required fields correctly',
       });
-  
+
       Object.values(form.controls).forEach(control => {
         control.markAsTouched();
       });
-  
+
       return;
     }
 
     this.reservationSummaryText = this.generateReservationSummary();
 
-    // This is what you'd send to your backend
     const payload = {
-      guest: this.guest,
-      booking: {
-        checkIn: this.checkIn,
-        checkOut: this.checkOut,
-        nights: this.nights,
-        adults: this.adults,
-        children: this.children
-      },
-      selectedRoom: this.selectedRoom,
-      selectedExtras: this.getSelectedExtras(),
+      roomId: this.selectedRoom.id,
+      checkIn: this.checkIn.toISOString().split('T')[0],
+      checkOut: this.checkOut.toISOString().split('T')[0],
+      adults: this.adults,
+      children: this.children,
+      extras: this.getSelectedExtras().map(extra => extra.id),
       totalPrice: this.finalPrice,
-      reservationSummaryText: this.reservationSummaryText
+      firstName: this.guest.firstName,
+      lastName: this.guest.lastName,
+      email: this.guest.email,
+      phone: this.guest.phone,
+      addressLine1: this.guest.address1,
+      addressLine2: this.guest.address2,
+      city: this.guest.city,
+      state: this.guest.state,
+      zipCode: this.guest.zip,
+      country: this.guest.country,
+      message: this.guest.message,
+      summaryText: this.reservationSummaryText
     };
 
-    console.log('Submitting reservation:', payload);
-
-    // Here, you would make an HTTP call:
-    // this.reservationService.submit(payload).subscribe(...);
+    this.bookingService.submitBooking(payload).subscribe({
+      next: () => {
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Booking Confirmed',
+          detail: 'Your reservation was successfully submitted!',
+        });
+        this.router.navigate(['/landing']);
+      },
+      error: () => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Booking Failed',
+          detail: 'Something went wrong while submitting your reservation',
+        });
+      }
+    });
   }
-
 }
