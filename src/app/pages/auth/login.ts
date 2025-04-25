@@ -20,48 +20,68 @@ import { NgxUiLoaderService } from 'ngx-ui-loader';
   providers: [MessageService], // Provide MessageService
   template: `
         <p-toast></p-toast> <!-- Snackbar Component -->
-        <!-- <app-floating-configurator /> -->
-        <div class="bg-surface-50 dark:bg-surface-950 flex items-center justify-center min-h-screen min-w-[100vw] overflow-hidden">
-            <div class="flex flex-col items-center justify-center">
-                <div style="border-radius: 56px; padding: 0.3rem; background: linear-gradient(180deg, var(--primary-color) 10%, rgba(33, 150, 243, 0) 30%)">
-                    <div class="w-full bg-surface-0 dark:bg-surface-900 py-20 px-8 sm:px-20" style="border-radius: 53px">
-                        <div class="text-center mb-8">
-                            <svg viewBox="0 0 54 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="mb-8 w-16 shrink-0 mx-auto">
-                            </svg>
-                            <div class="text-surface-900 dark:text-surface-0 text-3xl font-medium mb-4">Welcome!</div>
-                            <span class="text-muted-color font-medium">Sign in to continue</span>
-                        </div>
-
-                        <div>
-                            <form #loginForm="ngForm" (ngSubmit)="submitLogin()">
-                                <label for="email1" class="block text-surface-900 dark:text-surface-0 text-xl font-medium mb-2">Email</label>
-                                <input 
-                                    pInputText id="email1" type="text" placeholder="Email address" 
-                                    class="w-full md:w-[30rem] mb-2" [(ngModel)]="email" name="email" required />
-                                <div *ngIf="emailError" class="text-red-500 text-sm mb-2">Email is required.</div>
-
-                                <label for="password1" class="block text-surface-900 dark:text-surface-0 font-medium text-xl mb-2">Password</label>
-                                <p-password 
-                                    id="password1" [(ngModel)]="password" name="password" placeholder="Password" 
-                                    [toggleMask]="true" styleClass="mb-2" [fluid]="true" [feedback]="false">
-                                </p-password>
-                                <div *ngIf="passwordError" class="text-red-500 text-sm mb-2">Password is required.</div>
-                                <br>
-                                <!-- <div class="flex items-center justify-between mt-2 mb-4 gap-8">
-                                    <span class="font-medium no-underline ml-2 text-right cursor-pointer text-primary">Forgot password?</span>
-                                </div> -->
-
-                                <div class="flex justify-between mt-3">
-                                    <p-button label="Back To Home" icon="pi pi-arrow-left" class="p-button-secondary" (click)="goToLanding()"></p-button>
-                                    <p-button type="submit" label="Sign In"></p-button>
-                                </div>
-
-                              </form>
-                        </div>
-                    </div>
-                </div>
+    
+      <div class="bg-surface-50 dark:bg-surface-950 flex align-items-center justify-content-center min-h-screen overflow-hidden" style="width: 100vw;">
+       <div class="flex flex-column align-items-center justify-content-center">
+        <div class="border-round-3xl p-3" style="background: linear-gradient(180deg, var(--primary-color) 10%, rgba(33,150,243,0) 30%)">
+          <div class="w-full bg-surface-0 dark:bg-surface-900 p-4 sm:p-6 md:p-8" style="border-radius: 53px;">
+            <div class="text-center mb-4">
+              <svg viewBox="0 0 54 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="mb-4" style="width: 4rem; margin: 0 auto;">
+                <!-- Your logo here -->
+              </svg>
+              <div class="text-surface-900 dark:text-surface-0 text-3xl font-medium mb-3">Welcome!</div>
+              <span class="text-color-secondary font-medium">Sign in to continue</span>
             </div>
+
+            <form #loginForm="ngForm" (ngSubmit)="submitLogin()">
+              <div class="mb-3">
+                <label for="email1" class="block text-surface-900 dark:text-surface-0 text-xl font-medium mb-2">Email</label>
+                <input 
+                  pInputText 
+                  id="email1" 
+                  type="text" 
+                  placeholder="Email address" 
+                  class="w-full md:w-30rem mb-2" 
+                  [(ngModel)]="email" 
+                  name="email" 
+                  required 
+                />
+                <div *ngIf="emailError" class="text-red-500 text-sm mt-1">Email is required.</div>
+              </div>
+
+              <div class="mb-3">
+              <label for="password1" class="block text-surface-900 dark:text-surface-0 text-xl font-medium mb-2">Password</label>
+              <p-password 
+                id="password1"
+                [(ngModel)]="password"
+                name="password"
+                placeholder="Password"
+                [toggleMask]="true"
+                styleClass="w-full md:w-30rem mb-2" 
+                [feedback]="false">
+              </p-password>
+              <div *ngIf="passwordError" class="text-red-500 text-sm mt-1">Password is required.</div>
+            </div>
+
+
+              <div class="flex justify-content-between mt-4">
+                <p-button 
+                  label="Back To Home" 
+                  icon="pi pi-arrow-left" 
+                  class="p-button-secondary" 
+                  (click)="goToLanding()">
+                </p-button>
+                <p-button 
+                  type="submit" 
+                  label="Sign In">
+                </p-button>
+              </div>
+
+            </form>
+          </div>
         </div>
+      </div>
+    </div>
     `
 })
 export class Login {

@@ -10,13 +10,15 @@ import { LayoutService } from '../service/layout.service';
   selector: 'app-topbar',
   standalone: true,
   imports: [RouterModule, CommonModule, StyleClassModule],
-  template: ` <div class="layout-topbar">
-        <div class="layout-topbar-logo-container">
-            <button class="layout-menu-button layout-topbar-action" (click)="layoutService.onMenuToggle()">
-                <i class="pi pi-bars"></i>
-            </button>
-            <a class="layout-topbar-logo" routerLink="/">
-                <svg viewBox="0 0 54 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+  template: ` <div class="layout-topbar flex justify-content-between align-items-center px-3 py-2 shadow-2">
+  <!-- Left: Logo + Menu Button -->
+  <div class="flex align-items-center gap-3">
+    <button class="layout-menu-button layout-topbar-action p-button p-button-text" (click)="layoutService.onMenuToggle()">
+      <i class="pi pi-bars"></i>
+    </button>
+
+    <a class="layout-topbar-logo flex align-items-center gap-2 text-primary text-xl font-bold no-underline" routerLink="/">
+    <svg viewBox="0 0 54 40" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path
                         fill-rule="evenodd"
                         clip-rule="evenodd"
@@ -33,43 +35,42 @@ import { LayoutService } from '../service/layout.service';
                         />
                     </g>
                 </svg>
-                <span>SHARIF</span>
-            </a>
-        </div>
+      <span>SHARIF</span>
+    </a>
+  </div>
 
-        <div class="layout-topbar-actions">
+  <!-- Right: User Info + Dropdown -->
+  <div class="flex align-items-center gap-3 relative">
+    <span *ngIf="userName" class="font-medium text-color text-lg">{{ userName }}</span>
 
-            <!-- <button class="layout-topbar-menu-button layout-topbar-action" pStyleClass="@next" enterFromClass="hidden" enterActiveClass="animate-scalein" leaveToClass="hidden" leaveActiveClass="animate-fadeout" [hideOnOutsideClick]="true">
-                <i class="pi pi-ellipsis-v"></i>
-            </button> -->
+    <button
+      class="p-button p-button-text p-button-rounded"
+      pStyleClass="@next"
+      enterFromClass="hidden"
+      enterActiveClass="scalein"
+      leaveToClass="hidden"
+      leaveActiveClass="fadeout"
+      [hideOnOutsideClick]="true"
+      (click)="toggleDropdown()"
+    >
+      <i class="pi pi-user text-xl"></i>
+    </button>
 
-            <span *ngIf="userName" class="ml-2" style="display: flex;align-items: center;">{{ userName }}</span>
-            <div class="layout-topbar-menu hidden lg:block">
-                <div class="layout-topbar-menu-content">
-                <div class="layout-topbar-actions">
-                <button 
-                    class="layout-topbar-action relative"
-                    pStyleClass="@next"
-                    enterFromClass="hidden"
-                    enterActiveClass="animate-scalein"
-                    leaveToClass="hidden"
-                    leaveActiveClass="animate-fadeout"
-                    [hideOnOutsideClick]="true"
-                    (click)="toggleDropdown()"
-                >
-                    <i class="pi pi-user"></i>
-                </button>
-
-                <div *ngIf="dropdownOpen" class="absolute top-12 right-0 bg-white dark:bg-gray-900 shadow-lg rounded-lg p-2 w-48">
-                    <button class="w-full text-left px-4 py-2 hover:bg-gray-200 dark:hover:bg-gray-800 flex items-center" (click)="logout()">
-                        <i class="pi pi-sign-out mr-2"></i> Logout
-                    </button>
-                </div>
-            </div>
-                </div>
-            </div>
-        </div>
-    </div>`
+    <div
+      *ngIf="dropdownOpen"
+      class="absolute right-0 top-100 mt-2 surface-overlay border-round shadow-4 w-14rem z-5"
+    >
+      <button
+        class="w-full flex align-items-center gap-2 px-3 py-2 hover:surface-hover transition-duration-200 border-none bg-transparent cursor-pointer"
+        (click)="logout()"
+      >
+        <i class="pi pi-sign-out text-color-secondary"></i>
+        <span class="text-color font-medium">Logout</span>
+      </button>
+    </div>
+  </div>
+</div>
+`
 })
 export class AppTopbar {
   items!: MenuItem[];

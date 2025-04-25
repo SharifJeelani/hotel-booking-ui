@@ -1,30 +1,48 @@
 import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'footer-widget',
-  standalone: true,
-  imports: [RouterModule],
+  imports: [RouterModule, CommonModule],
   template: `
-    <footer class="bg-[#1f2a44] text-white text-center font-sans">
+    <footer class="font-sans" style="background-color: #1f2a44; color: white;">
 
       <!-- SOCIAL + NEWSLETTER SECTION -->
-      <div class="w-full px-4 md:px-12 lg:px-32 py-10 flex flex-col md:flex-row justify-between gap-10 text-left">
+      <div class="w-full p-4 md:p-5 lg:px-8 lg:py-6 flex flex-column md:flex-row justify-content-between gap-5 text-left">
+        
         <!-- Social Media -->
         <div class="flex-1">
-          <h4 class="uppercase text-sm tracking-wider mb-1 text-white font-semibold">Social Media</h4>
-          <p class="text-xs tracking-wide mb-4 text-[#cbd5e1]">Follow THE ARKAY </p>
-          <div class="flex gap-4">
-            <a href="#" class="bg-[#3e4a61] w-10 h-10 rounded-full flex items-center justify-center hover:bg-[#d26a4a] transition">
+          <h4 class="text-sm font-semibold mb-1 text-white text-uppercase">Social Media</h4>
+          <p class="text-sm mb-3" style="color: #cbd5e1;">Follow THE ARKAY</p>
+
+          <div class="flex gap-3">
+            <a href="#" class="flex align-items-center justify-content-center border-circle" 
+               style="width: 2.5rem; height: 2.5rem; background-color: #3e4a61;"
+               [ngStyle]="{ transition: '0.3s' }"
+               (mouseenter)="hover($event, '#d26a4a')" 
+               (mouseleave)="hover($event, '#3e4a61')">
               <i class="fab fa-facebook-f text-white"></i>
             </a>
-            <a href="#" class="bg-[#3e4a61] w-10 h-10 rounded-full flex items-center justify-center hover:bg-[#d26a4a] transition">
+            <a href="#" class="flex align-items-center justify-content-center border-circle" 
+               style="width: 2.5rem; height: 2.5rem; background-color: #3e4a61;"
+               [ngStyle]="{ transition: '0.3s' }"
+               (mouseenter)="hover($event, '#d26a4a')" 
+               (mouseleave)="hover($event, '#3e4a61')">
               <i class="fab fa-twitter text-white"></i>
             </a>
-            <a href="#" class="bg-[#3e4a61] w-10 h-10 rounded-full flex items-center justify-center hover:bg-[#d26a4a] transition">
+            <a href="#" class="flex align-items-center justify-content-center border-circle" 
+               style="width: 2.5rem; height: 2.5rem; background-color: #3e4a61;"
+               [ngStyle]="{ transition: '0.3s' }"
+               (mouseenter)="hover($event, '#d26a4a')" 
+               (mouseleave)="hover($event, '#3e4a61')">
               <i class="fab fa-google-plus-g text-white"></i>
             </a>
-            <a href="#" class="bg-[#3e4a61] w-10 h-10 rounded-full flex items-center justify-center hover:bg-[#d26a4a] transition">
+            <a href="#" class="flex align-items-center justify-content-center border-circle" 
+               style="width: 2.5rem; height: 2.5rem; background-color: #3e4a61;"
+               [ngStyle]="{ transition: '0.3s' }"
+               (mouseenter)="hover($event, '#d26a4a')" 
+               (mouseleave)="hover($event, '#3e4a61')">
               <i class="fab fa-instagram text-white"></i>
             </a>
           </div>
@@ -32,13 +50,17 @@ import { RouterModule } from '@angular/router';
 
         <!-- Newsletter -->
         <div class="flex-1">
-          <h4 class="uppercase text-sm tracking-wider mb-1 text-white font-semibold">Newsletter</h4>
-          <p class="text-xs tracking-wide mb-4 text-[#cbd5e1]">We love to share new offers and exclusive promotions</p>
-          <form class="flex max-w-md">
+          <h4 class="text-sm font-semibold mb-1 text-white text-uppercase">Newsletter</h4>
+          <p class="text-sm mb-3" style="color: #cbd5e1;">We love to share new offers and exclusive promotions</p>
+
+          <form class="flex flex-row flex-wrap gap-2 align-items-center max-w-30rem">
             <input type="email" placeholder="Enter your e-mail address"
-                   class="flex-grow px-4 py-2 bg-[#3e4a61] text-white text-sm placeholder-[#cbd5e1] border-none focus:outline-none" />
+                   class="flex-grow-1 p-2 border-none text-white"
+                   style="background-color: #3e4a61; color: white; font-size: 0.9rem; outline: none;"
+                   />
             <button type="submit"
-                    class="bg-[#d26a4a] text-white px-6 py-2 text-sm font-semibold uppercase hover:bg-[#e67e5c] transition">
+                    class="px-3 py-2 text-white border-none font-semibold text-uppercase cursor-pointer"
+                    style="background-color: #d26a4a; font-size: 0.9rem;">
               Send
             </button>
           </form>
@@ -46,41 +68,40 @@ import { RouterModule } from '@angular/router';
       </div>
 
       <!-- MAIN FOOTER SECTION -->
-      <div class="text-center py-10 px-4 border-t border-[#32405c]">
-        <h2 class="text-3xl md:text-4xl font-semibold mb-1">THE ARKAY </h2>
-        <p class="text-sm tracking-widest mt-1 mb-2">HOTEL - RESTAURANT</p>
-        <div class="text-[#d26a4a] text-lg space-x-1 mb-2">
+      <div class="text-center pt-5 pb-5 px-4" style="border-top: 1px solid #32405c;">
+        <h2 class="text-2xl md:text-3xl font-semibold mb-2">THE ARKAY</h2>
+        <p class="text-sm mt-1 mb-2 tracking-wider">HOTEL - RESTAURANT</p>
+        
+        <div class="mb-2 text-lg" style="color: #d26a4a;">
           <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
         </div>
 
-        <p class="text-sm text-[#cbd5e1] mb-4">THE ARKAY HOTEL 
-          <!---  <a href="https://ninetheme.com" class="text-[#a5b4fc] hover:underline">ninetheme.com</a> -->
-        </p>
+        <p class="text-sm mb-4" style="color: #cbd5e1;">THE ARKAY HOTEL</p>
 
-        <div class="flex flex-col md:flex-row justify-center items-center gap-6 text-[#cbd5e1] text-sm mb-6">
-          <div class="flex items-center gap-1">
+        <div class="flex flex-column md:flex-row justify-content-center align-items-center gap-4 text-sm mb-5" style="color: #cbd5e1;">
+          <div class="flex align-items-center gap-1">
             <span>Sonamarg, Gund,Ganderbal, Jammu and Kashmir</span>
           </div>
-          <div class="flex items-center gap-1">
-            <span class="material-icons text-base">Call</span>
-            <span>+919622773640</span>
+          <div class="flex align-items-center gap-1">
+            <span class="material-icons text-sm">Call</span>
+            <span>+91 9622773640</span>
           </div>
-          <div class="flex items-center gap-1">
-            <span class="material-icons text-base">Send</span>
+          <div class="flex align-items-center gap-1">
+            <span class="material-icons text-sm">Send</span>
             <span>infothearkay.com</span>
           </div>
         </div>
 
-        <nav class="space-x-6 text-white font-semibold tracking-wide uppercase text-sm mb-4">
-          <a routerLink="/home" class="hover:text-[#d26a4a]">Home</a>
-          <a routerLink="/rooms" class="hover:text-[#d26a4a]">Rooms</a>
-          <a routerLink="/about" class="hover:text-[#d26a4a]">About Us</a>
-          <a routerLink="/blog" class="hover:text-[#d26a4a]">Blog</a>
-          <a routerLink="/gallery" class="hover:text-[#d26a4a]">Gallery</a>
-          <a routerLink="/contact" class="hover:text-[#d26a4a]">Contact</a>
+        <nav class="flex flex-wrap justify-content-center align-items-center gap-3 text-sm font-semibold text-uppercase mb-4">
+          <a routerLink="/home" class="hover:text-orange-500">Home</a>
+          <a routerLink="/rooms" class="hover:text-orange-500">Rooms</a>
+          <a routerLink="/about" class="hover:text-orange-500">About Us</a>
+          <a routerLink="/blog" class="hover:text-orange-500">Blog</a>
+          <a routerLink="/gallery" class="hover:text-orange-500">Gallery</a>
+          <a routerLink="/contact" class="hover:text-orange-500">Contact</a>
         </nav>
 
-        <div class="text-xs text-[#94a3b8]">
+        <div class="text-xs" style="color: #94a3b8;">
           Developed by <span class="font-semibold text-white">Sharif Jeelani</span>
         </div>
       </div>
@@ -94,4 +115,8 @@ import { RouterModule } from '@angular/router';
     }
   `]
 })
-export class FooterWidget {}
+export class FooterWidget {
+  hover(event: any, color: string) {
+    event.currentTarget.style.backgroundColor = color;
+  }
+}

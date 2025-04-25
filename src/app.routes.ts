@@ -5,6 +5,7 @@ import { Landing } from './app/pages/landing/landing';
 // import { FeedbackForm } from './app/pages/feedback/feedback-form';
 import { Notfound } from './app/pages/notfound/notfound';
 import { RouteGuardService } from './app/services/route-guard.service';
+import { RoomsComponent } from './app/pages/rooms/rooms.component';
 
 export const appRoutes: Routes = [
   { path: 'landing', component: Landing },
@@ -20,7 +21,19 @@ export const appRoutes: Routes = [
         path: 'dashboard',
         component: Dashboard,
         canActivate: [RouteGuardService],
-        data: { expectedRole: ['admin', 'user'] }
+        data: { expectedRole: ['admin'] }
+      },
+    ]
+  },
+  {
+    path: 'app',
+    component: AppLayout,
+    children: [
+      {
+        path: 'rooms',
+        component: RoomsComponent,
+        canActivate: [RouteGuardService],
+        data: { expectedRole: ['admin'] }
       },
     ]
   },

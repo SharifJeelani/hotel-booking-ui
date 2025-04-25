@@ -72,7 +72,7 @@ import { CommonModule } from '@angular/common';
                      <li><a href="#">Hotel Booking</a></li>
                    </ul>
                  </li>
-                 <li class="sub">
+                 <!-- <li class="sub">
                    <a href="#" (click)="toggleSubmenu($event)">Blog</a>
                    <ul class="sub">
                      <li><a href="#">Listing</a></li>
@@ -81,8 +81,9 @@ import { CommonModule } from '@angular/common';
                      <li><a href="#">Photo</a></li>
                      <li><a href="#">Gallery</a></li>
                    </ul>
-                 </li>
+                 </li> -->
                  <li><a href="#">Contact</a></li>
+                 <li><a routerLink="/auth/login">Login</a></li>
                </ul>
              </div>
         </div>
