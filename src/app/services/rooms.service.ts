@@ -19,7 +19,7 @@ export class RoomsService {
   }
 
   updateRoomWithImage(id: number, formData: FormData) {
-    return this.http.put(`${this.apiUrl}/rooms/update/${id}`, formData);
+    return this.http.put<any>(`${this.apiUrl}/rooms/update/${id}`, formData);
   }
 
   deleteRoom(id: number) {

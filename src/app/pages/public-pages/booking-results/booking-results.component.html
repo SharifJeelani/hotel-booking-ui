@@ -232,7 +232,7 @@
 
     <div class="form-actions">
       <button class="btn back-btn" (click)="showGuestDetailsForm = false">← Back</button>
-      <button class="btn next-btn" type="submit">Submit</button>
+      <button class="btn next-btn" type="submit" [disabled]="isSubmit">Submit</button>
     </div>
     
   </div>

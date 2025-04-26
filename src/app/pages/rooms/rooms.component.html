@@ -161,13 +161,7 @@
         <!-- Amenities -->
         <div class="field col-12">
           <label for="amenities" class="font-medium">Amenities</label>
-          <input
-            pInputText
-            id="amenities"
-            [(ngModel)]="newRoom.amenities"
-            placeholder="Ex: TV, WiFi, AC (comma separated)"
-            class="w-full"
-          />
+          <p-chips [(ngModel)]="newRoom.amenities" separator="," placeholder="Enter amenities and press Enter" class="w-full" />
         </div>
   
         <!-- Description -->
@@ -190,7 +184,6 @@
             name="image"
             chooseLabel="Select Image"
             accept="image/*"
-            [auto]="true"
             [customUpload]="true"
             (uploadHandler)="onImageSelect($event)"
             class="w-full"
@@ -229,5 +222,7 @@
     </p-dialog>
   
     <p-toast position="top-right" [life]="5000"></p-toast>
+    <p-confirmDialog></p-confirmDialog>
+
   </div>
   

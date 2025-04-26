@@ -62,6 +62,7 @@ export class BookingResultsComponent implements OnInit {
   extras: any[] = [];
 
   showGuestDetailsForm: boolean = false;
+  isSubmit: boolean = false;
 
   guest = {
     firstName: '',
@@ -270,6 +271,7 @@ export class BookingResultsComponent implements OnInit {
 
       return;
     }
+    this.isSubmit = true;
 
     this.reservationSummaryText = this.generateReservationSummary();
 
@@ -302,7 +304,9 @@ export class BookingResultsComponent implements OnInit {
           summary: 'Booking Confirmed',
           detail: 'Your reservation was successfully submitted!',
         });
-        this.router.navigate(['/landing']);
+        setTimeout(() => {
+          this.router.navigate(['/landing']);
+        }, 3000);
       },
       error: () => {
         this.messageService.add({

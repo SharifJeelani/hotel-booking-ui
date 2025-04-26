@@ -18,6 +18,10 @@ import { FileUploadModule } from 'primeng/fileupload';
 import { TagModule } from 'primeng/tag';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { RadioButtonModule } from 'primeng/radiobutton';
+import { ChipsModule } from 'primeng/chips';
+import { ConfirmationService } from 'primeng/api';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+
 
 @Component({
   selector: 'app-rooms',
@@ -38,9 +42,11 @@ import { RadioButtonModule } from 'primeng/radiobutton';
     FileUploadModule,
     TagModule,
     InputNumberModule,
-    RadioButtonModule
+    RadioButtonModule,
+    ChipsModule,
+    ConfirmDialogModule
   ],
-  providers: [MessageService],
+  providers: [MessageService,ConfirmationService],
 })
 export class RoomsComponent implements OnInit {
   rooms: any[] = [];
@@ -54,7 +60,7 @@ export class RoomsComponent implements OnInit {
     name: '',
     description: '',
     bedtype: '',
-    amenities: '',
+    amenities: [],
     price: null,
     image: '',
     imageFile: null,
@@ -65,8 +71,8 @@ export class RoomsComponent implements OnInit {
 
   constructor(
     private roomService: RoomsService,
-    private router: Router,
-    private messageService: MessageService
+    private messageService: MessageService,
+    private confirmationService: ConfirmationService
   ) {}
 
   ngOnInit(): void {
@@ -110,6 +116,9 @@ export class RoomsComponent implements OnInit {
       this.newRoom.image = (e.target as any).result;
     };
     reader.readAsDataURL(file);
+    if (event && event.options && event.options.clear) {
+      event.options.clear();
+    }
   }
 
   saveNewRoom(): void {
@@ -121,12 +130,7 @@ export class RoomsComponent implements OnInit {
     formData.append('name', this.newRoom.name);
     formData.append('description', this.newRoom.description);
     formData.append('bedtype', this.newRoom.bedtype);
-  
-    const amenitiesArray = this.newRoom.amenities
-      .split(',')
-      .map((a: any) => a.trim())
-      .filter((a: any) => a);
-    formData.append('amenities', JSON.stringify(amenitiesArray));
+    formData.append('amenities', JSON.stringify(this.newRoom.amenities));
     formData.append('price', this.newRoom.price);
     formData.append('status', this.newRoom.status);
   
@@ -141,7 +145,9 @@ export class RoomsComponent implements OnInit {
           if (res.success) {
             this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Room updated successfully' });
             this.displayCreateDialog = false;
-            this.loadRooms();
+            setTimeout(() => {
+              this.loadRooms();
+            }, 100);
             this.resetNewRoom();
           }
         },
@@ -181,7 +187,7 @@ export class RoomsComponent implements OnInit {
       name: '',
       description: '',
       bedtype: '',
-      amenities: '',
+      amenities: [], 
       price: null,
       image: '',
       imageFile: null,
@@ -194,7 +200,7 @@ export class RoomsComponent implements OnInit {
       name: room.name,
       description: room.description,
       bedtype: room.bedtype,
-      amenities: Array.isArray(room.amenities) ? room.amenities.join(', ') : room.amenities,
+      amenities: Array.isArray(room.amenities) ? room.amenities : JSON.parse(room.amenities || []),
       price: room.price,
       image: room.image,
       imageFile: null,
@@ -204,8 +210,15 @@ export class RoomsComponent implements OnInit {
     this.displayCreateDialog = true;
   }
   
-  deleteRoom(room: any): void {
-    if (confirm('Are you sure you want to delete this room?')) {
+deleteRoom(room: any): void {
+  this.confirmationService.confirm({
+    message: `Are you sure you want to delete the room "${room.name}"?`,
+    header: 'Confirm Deletion',
+    icon: 'pi pi-exclamation-triangle',
+    acceptButtonStyleClass: 'p-button-danger',
+    acceptLabel: 'Yes',
+    rejectLabel: 'No',
+    accept: () => {
       this.roomService.deleteRoom(room.id).subscribe({
         next: (res: any) => {
           if (res.success) {
@@ -213,11 +226,13 @@ export class RoomsComponent implements OnInit {
             this.loadRooms();
           }
         },
-        error: (err:any) => {
-          this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Room deletion failed' });
+        error: (err: any) => {
+          this.messageService.add({ severity: 'error', summary: 'Error', detail: err.error?.message || 'Room deletion failed' });
         }
       });
     }
-  }
+  });
+}
+
   
 }

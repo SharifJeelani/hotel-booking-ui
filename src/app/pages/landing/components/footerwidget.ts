@@ -20,28 +20,28 @@ import { CommonModule } from '@angular/common';
             <a href="#" class="flex align-items-center justify-content-center border-circle" 
                style="width: 2.5rem; height: 2.5rem; background-color: #3e4a61;"
                [ngStyle]="{ transition: '0.3s' }"
-               (mouseenter)="hover($event, '#d26a4a')" 
+               (mouseenter)="hover($event, '#10b981')" 
                (mouseleave)="hover($event, '#3e4a61')">
               <i class="fab fa-facebook-f text-white"></i>
             </a>
             <a href="#" class="flex align-items-center justify-content-center border-circle" 
                style="width: 2.5rem; height: 2.5rem; background-color: #3e4a61;"
                [ngStyle]="{ transition: '0.3s' }"
-               (mouseenter)="hover($event, '#d26a4a')" 
+               (mouseenter)="hover($event, '#10b981')" 
                (mouseleave)="hover($event, '#3e4a61')">
               <i class="fab fa-twitter text-white"></i>
             </a>
             <a href="#" class="flex align-items-center justify-content-center border-circle" 
                style="width: 2.5rem; height: 2.5rem; background-color: #3e4a61;"
                [ngStyle]="{ transition: '0.3s' }"
-               (mouseenter)="hover($event, '#d26a4a')" 
+               (mouseenter)="hover($event, '#10b981')" 
                (mouseleave)="hover($event, '#3e4a61')">
               <i class="fab fa-google-plus-g text-white"></i>
             </a>
             <a href="#" class="flex align-items-center justify-content-center border-circle" 
                style="width: 2.5rem; height: 2.5rem; background-color: #3e4a61;"
                [ngStyle]="{ transition: '0.3s' }"
-               (mouseenter)="hover($event, '#d26a4a')" 
+               (mouseenter)="hover($event, '#10b981')" 
                (mouseleave)="hover($event, '#3e4a61')">
               <i class="fab fa-instagram text-white"></i>
             </a>
@@ -60,7 +60,7 @@ import { CommonModule } from '@angular/common';
                    />
             <button type="submit"
                     class="px-3 py-2 text-white border-none font-semibold text-uppercase cursor-pointer"
-                    style="background-color: #d26a4a; font-size: 0.9rem;">
+                    style="background-color: #10b981; font-size: 0.9rem;">
               Send
             </button>
           </form>
@@ -72,7 +72,7 @@ import { CommonModule } from '@angular/common';
         <h2 class="text-2xl md:text-3xl font-semibold mb-2">THE ARKAY</h2>
         <p class="text-sm mt-1 mb-2 tracking-wider">HOTEL - RESTAURANT</p>
         
-        <div class="mb-2 text-lg" style="color: #d26a4a;">
+        <div class="mb-2 text-lg" style="color: #10b981;">
           <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
         </div>
 
